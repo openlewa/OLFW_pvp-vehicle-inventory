@@ -2,6 +2,7 @@ fx_version 'cerulean'
 game 'gta5'
 
 name 'pvp-vehicle-inventory'
+author 'openlewa'
 description 'Shared personal vehicle inventory + salvage after destruction'
 version '1.0.0'
 
