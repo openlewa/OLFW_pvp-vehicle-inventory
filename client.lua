@@ -1,6 +1,7 @@
 local salvageBlips = {}
 local openSalvageId = nil
 local reportedVehicles = {}
+local salvageTextUIShown = false
 
 local function ensureBlip(dropId, coords)
     if not Config.Blip or not Config.Blip.enabled then return end
@@ -176,13 +177,19 @@ CreateThread(function()
 
         if nearestId then
             sleep = 0
-            BeginTextCommandDisplayHelp('STRING')
-            AddTextComponentSubstringPlayerName(Config.InteractionHelp or '[E] Fahrzeug-Loot bergen')
-            EndTextCommandDisplayHelp(0, false, true, 1)
+            if not salvageTextUIShown then
+                lib.showTextUI(Config.InteractionHelp or '[E] Fahrzeug-Loot bergen')
+                salvageTextUIShown = true
+            end
 
             if IsControlJustPressed(0, Config.InteractionKey or 38) then
                 TriggerServerEvent('pvp_vehicle_inventory:server:openSalvage', nearestId)
                 Wait(400)
+            end
+        else
+            if salvageTextUIShown then
+                lib.hideTextUI()
+                salvageTextUIShown = false
             end
         end
 
@@ -216,5 +223,9 @@ AddEventHandler('onResourceStop', function(resource)
     if resource ~= cache.resource then return end
     for dropId in pairs(salvageBlips) do
         removeBlip(dropId)
+    end
+    if salvageTextUIShown then
+        lib.hideTextUI()
+        salvageTextUIShown = false
     end
 end)
